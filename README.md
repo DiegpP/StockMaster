@@ -1,4 +1,8 @@
-# StockFlow POS
+<p align="center">
+  <img src="public/stockmaster-logo.png" alt="StockMaster" width="280" />
+</p>
+
+# StockMaster POS
 
 Sistema web completo de **gestión de inventarios y punto de venta** (POS / facturación básica), listo para ejecutarse en local. Incluye control de stock auditable, alertas de bajo inventario, ventas con descuento atómico, anulación con reintegro, reportes y exportación CSV.
 
@@ -47,7 +51,7 @@ La API también valida los roles: no es solo una restricción visual.
 
 - **Next.js 15** (App Router) + **React 19** + **TypeScript**
 - **Tailwind CSS 3**
-- **Prisma 6** + **SQLite**
+- **Prisma 6** + **SQLite** en local (PostgreSQL/Supabase para producción)
 - Autenticación con cookie `httpOnly` firmada con HMAC-SHA256 y contraseñas con `scrypt`
 - Validación con **Zod**
 - Pruebas con **Vitest** + smoke tests de API
@@ -58,7 +62,7 @@ La API también valida los roles: no es solo una restricción visual.
 
 - Node.js **20 o superior** (probado con 20.15.1)
 - npm 10+
-- No requiere PostgreSQL ni servicios externos.
+- Para desarrollo local no requiere servicios externos (SQLite). Para desplegar en la nube se necesita PostgreSQL, por ejemplo [Supabase](https://supabase.com).
 
 ---
 
@@ -109,6 +113,32 @@ Antes de usar fuera de desarrollo:
 2. Considera migrar a PostgreSQL si habrá varios usuarios simultáneos.
 3. Sirve la aplicación detrás de HTTPS (la cookie se marca `secure` en producción).
 
+### Publicación en la nube (Git + Vercel + Supabase)
+
+El proyecto está en un repositorio Git y `.gitignore` excluye `.env`, `node_modules`, `.next` y las bases SQLite.
+
+```bash
+git add .
+git commit -m "StockMaster: inventario, POS y reportes"
+git branch -M main
+git remote add origin https://github.com/TU-USUARIO/stockmaster.git
+git push -u origin main
+```
+
+SQLite no funciona en plataformas serverless porque el disco es efímero. Ruta recomendada:
+
+1. Crear un proyecto en **Supabase** y copiar las dos cadenas de conexión: *pooler* (puerto 6543) y *directa* (puerto 5432).
+2. En `prisma/schema.prisma`, cambiar `provider = "sqlite"` por `provider = "postgresql"` y añadir `directUrl = env("DIRECT_URL")`.
+3. Configurar en el entorno:
+   - `DATABASE_URL` → pooler, con `?pgbouncer=true&connection_limit=1&sslmode=require`
+   - `DIRECT_URL` → conexión directa, con `?sslmode=require`
+   - `AUTH_SECRET` → cadena larga y aleatoria
+4. Crear las tablas contra la base remota: `npx prisma migrate dev --name init_postgres` (en local) o `npx prisma migrate deploy`.
+5. Cargar la demo con `npm run db:seed` o importar los datos actuales con un script.
+6. En **Vercel**: importar el repositorio, definir las variables de entorno y usar como build command `prisma generate && prisma migrate deploy && next build`.
+
+En PostgreSQL los filtros `contains` distinguen mayúsculas de minúsculas; al migrar hay que añadir `mode: "insensitive"` en las búsquedas de productos, ventas y movimientos.
+
 ---
 
 ## 5. Scripts
@@ -118,7 +148,7 @@ Antes de usar fuera de desarrollo:
 | `npm run dev` | Servidor de desarrollo. |
 | `npm run build` | Build de producción. |
 | `npm start` | Sirve el build. |
-| `npm run db:push` | Sincroniza el esquema con SQLite sin migración. |
+| `npm run db:push` | Sincroniza el esquema con la base local sin migración. |
 | `npm run db:migrate` | Crea/aplica migraciones de Prisma. |
 | `npm run db:seed` | Carga los datos de demostración. |
 | `npm run db:reset` | Borra, migra y vuelve a sembrar la base. |
@@ -187,6 +217,11 @@ src/
    ├─ serializers.ts         # DTOs según rol (oculta costos)
    ├─ dates.ts / money.ts
    └─ api.ts                 # Errores y helpers de rutas
+public/
+├─ stockmaster-logo.png      # Logo completo
+└─ stockmaster-mark.png      # Icono para sidebar y login
+src/images/
+└─ StockMaster.png           # Imagen original del logo
 prisma/
 ├─ schema.prisma
 ├─ migrations/
