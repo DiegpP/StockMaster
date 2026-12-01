@@ -19,13 +19,13 @@ import { invalidateApiCache } from "@/lib/api-cache";
 const demoAccounts = [
   {
     label: "Administrador",
-    email: "admin@stockflow.app",
+    email: "admin@stockMaster.app",
     password: "admin123",
     hint: "Inventario, costos, anulaciones y reportes",
   },
   {
     label: "Vendedor",
-    email: "vendedor@stockflow.app",
+    email: "vendedor@stockMaster.app",
     password: "vendedor123",
     hint: "POS y consulta de existencias",
   },

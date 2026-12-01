@@ -50,10 +50,10 @@ async function main() {
   check("Health endpoint responde 200", health.status === 200);
   check("Base de datos conectada", healthPayload?.data?.status === "ok");
 
-  const badLogin = await login("admin@stockflow.app", "incorrecta");
+  const badLogin = await login("admin@stockMaster.app", "incorrecta");
   check("Login inválido devuelve 401", badLogin.response.status === 401);
 
-  const admin = await login("admin@stockflow.app", "admin123");
+  const admin = await login("admin@stockMaster.app", "admin123");
   check("Login de administrador", admin.response.status === 200 && admin.payload?.ok === true);
   check("Cookie de sesión emitida", admin.cookie.startsWith("stockflow_session="));
 
@@ -101,7 +101,7 @@ async function main() {
     csv.status === 200 && csvText.includes("Codigo") && csvText.includes("Total"),
   );
 
-  const seller = await login("vendedor@stockflow.app", "vendedor123");
+  const seller = await login("vendedor@stockMaster.app", "vendedor123");
   check("Login de vendedor", seller.response.status === 200);
 
   const sellerProducts = await fetch(`${BASE_URL}/api/products`, {

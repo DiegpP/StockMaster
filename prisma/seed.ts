@@ -93,8 +93,8 @@ async function main() {
   console.log("Creando usuarios...");
   const admin = await prisma.user.create({
     data: {
-      name: "Ana Administradora",
-      email: "admin@stockflow.app",
+      name: "Diego",
+      email: "admin@stockMaster.app",
       passwordHash: hashPassword("admin123"),
       role: "ADMIN",
     },
@@ -103,7 +103,7 @@ async function main() {
   const seller = await prisma.user.create({
     data: {
       name: "Vendedor Demo",
-      email: "vendedor@stockflow.app",
+      email: "vendedor@stockMaster.app",
       passwordHash: hashPassword("vendedor123"),
       role: "VENDEDOR",
     },
@@ -111,8 +111,8 @@ async function main() {
 
   await prisma.user.create({
     data: {
-      name: "Laura Vendedora",
-      email: "laura@stockflow.app",
+      name: "Camilo",
+      email: "camilo@stockMaster.app",
       passwordHash: hashPassword("vendedor123"),
       role: "VENDEDOR",
     },
@@ -335,8 +335,8 @@ async function main() {
   console.log(`  Ventas: ${saleCount}`);
   console.log(`  Movimientos: ${movementCount}`);
   console.log("\nCredenciales de acceso:");
-  console.log("  Administrador: admin@stockflow.app / admin123");
-  console.log("  Vendedor:      vendedor@stockflow.app / vendedor123");
+  console.log("  Administrador: admin@stockMaster.app / admin123");
+  console.log("  Vendedor:      vendedor@stockMaster.app / vendedor123");
 }
 
 main()

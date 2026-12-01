@@ -54,7 +54,7 @@ async function main() {
 
   const login = await jsonRequest("/api/auth/login", {
     method: "POST",
-    body: { email: "admin@stockflow.app", password: "admin123" },
+    body: { email: "admin@stockMaster.app", password: "admin123" },
   });
   const cookie = cookieFrom(login.response);
   check("Login de administrador", login.response.status === 200 && cookie.length > 0);

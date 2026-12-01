@@ -30,10 +30,12 @@ function tooManyAttempts(retryAfter: number) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password } = loginSchema.parse(body);
+    const { email: rawEmail, password } = loginSchema.parse(body);
+    // Normaliza el correo: evita fallos por mayúsculas ("stockFlow" vs "stockflow").
+    const email = rawEmail.trim().toLocaleLowerCase("es");
 
     const ipKey = `login:ip:${clientIp(request)}`;
-    const emailKey = `login:email:${email.toLocaleLowerCase("es")}`;
+    const emailKey = `login:email:${email}`;
 
     const ipGate = consumeRateLimit(ipKey, IP_LIMIT, IP_WINDOW_MS);
     const emailGate = consumeRateLimit(emailKey, EMAIL_LIMIT, EMAIL_WINDOW_MS);
@@ -42,7 +44,14 @@ export async function POST(request: NextRequest) {
       return tooManyAttempts(Math.max(ipGate.retryAfter, emailGate.retryAfter));
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    // Busca sin distinguir mayúsculas: la base puede tener "admin@stockMaster.app"
+    // y el usuario escribir "admin@stockmaster.app" (o al revés).
+    const matches = await prisma.$queryRaw<{ id: number }[]>`
+      SELECT id FROM "User" WHERE lower(email) = ${email} LIMIT 1
+    `;
+    const user = matches[0]
+      ? await prisma.user.findUnique({ where: { id: matches[0].id } })
+      : null;
 
     if (!user || !user.active || !verifyPassword(password, user.passwordHash)) {
       return jsonError("Correo o contraseña incorrectos.", 401);
