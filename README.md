@@ -6,7 +6,7 @@
 
 Sistema web completo de **gestión de inventarios y punto de venta** (POS / facturación básica), listo para ejecutarse en local. Incluye control de stock auditable, alertas de bajo inventario, ventas con descuento atómico, anulación con reintegro, reportes y exportación CSV.
 
-> Los archivos originales del directorio (`codig.md`, `inventario.js`, `index.html`, etc.) se conservaron sin cambios. La aplicación vive en `src/`, `prisma/` y los archivos de configuración de la raíz.
+>La aplicación vive en `src/`, `prisma/` y los archivos de configuración de la raíz.
 
 ---
 
