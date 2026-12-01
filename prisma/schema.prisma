@@ -1,0 +1,111 @@
+// StockFlow POS - Esquema de base de datos
+// SQLite + Prisma. Los importes monetarios se guardan en centavos (Int).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int             @id @default(autoincrement())
+  name         String
+  email        String          @unique
+  passwordHash String
+  role         String          @default("VENDEDOR") // ADMIN | VENDEDOR
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  sales        Sale[]
+  movements    StockMovement[]
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id            Int             @id @default(autoincrement())
+  sku           String          @unique
+  barcode       String?         @unique
+  name          String
+  categoryId    Int
+  category      Category        @relation(fields: [categoryId], references: [id])
+  purchasePrice Int             @default(0) // centavos
+  salePrice     Int             @default(0) // centavos
+  stock         Int             @default(0)
+  minStock      Int             @default(0)
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  movements     StockMovement[]
+  saleItems     SaleItem[]
+
+  @@index([name])
+  @@index([categoryId])
+}
+
+model StockMovement {
+  id            Int      @id @default(autoincrement())
+  productId     Int
+  product       Product  @relation(fields: [productId], references: [id])
+  type          String // ENTRADA | SALIDA | AJUSTE
+  quantity      Int // positivo en entradas/salidas; con signo en ajustes
+  previousStock Int
+  newStock      Int
+  reason        String?
+  userId        Int?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  saleId        Int?
+  sale          Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+  @@index([type])
+}
+
+model Sale {
+  id            Int          @id @default(autoincrement())
+  code          String       @unique
+  subtotal      Int // centavos
+  discount      Int          @default(0) // centavos
+  taxRateBp     Int          @default(1900) // puntos base: 1900 = 19 %
+  tax           Int          @default(0)
+  total         Int
+  paymentMethod String // EFECTIVO | TRANSFERENCIA | TARJETA
+  status        String       @default("COMPLETADA") // COMPLETADA | ANULADA
+  cashReceived  Int?
+  change        Int?
+  cancelReason  String?
+  cancelledAt   DateTime?
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id])
+  items         SaleItem[]
+  movements     StockMovement[]
+  createdAt     DateTime     @default(now())
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([paymentMethod])
+}
+
+model SaleItem {
+  id        Int     @id @default(autoincrement())
+  saleId    Int
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Int // centavos, precio de venta al momento de la transacción
+  unitCost  Int // centavos, costo al momento de la transacción
+  lineTotal Int // centavos, unitPrice * quantity
+
+  @@index([saleId])
+  @@index([productId])
+}
