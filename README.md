@@ -95,9 +95,9 @@ npm run db:seed
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | `admin@stockflow.app` | `admin123` |
-| Vendedor | `vendedor@stockflow.app` | `vendedor123` |
-| Vendedor 2 | `laura@stockflow.app` | `vendedor123` |
+| Administrador | `admin@stockMaster.app` | `admin123` |
+| Vendedor | `vendedor@stockMaster.app` | `vendedor123` |
+| Vendedor 2 | `camilo@stockMaster.app` | `vendedor123` |
 
 La base se crea en `prisma/dev.db` y el seed incluye 15 productos, 25 ventas de ejemplo (una anulada), movimientos y alertas de stock.
 
